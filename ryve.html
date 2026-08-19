@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ryve — Daily PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>:root {
+  --bg: #0a0b10;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f0f2f8;
+  --muted: #8b92a8;
+  --brand: #610add;
+  --brand-light: #8f4bee;
+  --brand-glow: rgba(97, 10, 221, 0.35);
+  --accent: #60a5fa;
+  --stale: #fbbf24;
+  --warn: #f87171;
+  --radius: 16px;
+  --font: "DM Sans", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: float 18s ease-in-out infinite;
+}
+
+.orb-brand {
+  width: 480px;
+  height: 480px;
+  background: var(--brand-glow);
+  top: -140px;
+  right: -100px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-24px, 16px) scale(1.05); }
+  66% { transform: translate(16px, 24px) scale(0.96); }
+}
+
+.header, .stats, .grid, .footer {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.header {
+  padding-top: 2.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.brand-logo {
+  height: 32px;
+  width: auto;
+  display: block;
+  animation: logoFadeIn 0.8s ease 0.1s backwards;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1), filter 0.3s ease;
+}
+
+.brand-logo:hover {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.02);
+  filter: drop-shadow(0 0 14px var(--brand-glow));
+}
+
+@keyframes logoFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.updated {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.header h1 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--brand-light);
+}
+
+.subtitle { color: var(--muted); margin-top: 0.25rem; font-size: 0.95rem; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.stat-card[data-accent="qa"]:hover { box-shadow: 0 8px 32px rgba(96, 165, 250, 0.15); }
+.stat-card[data-accent="stale"]:hover { box-shadow: 0 8px 32px rgba(251, 191, 36, 0.12); }
+.stat-card[data-accent="warn"]:hover { box-shadow: 0 8px 32px rgba(248, 113, 113, 0.12); }
+.stat-card[data-accent="progress"]:hover { box-shadow: 0 8px 32px var(--brand-glow); }
+
+.stat-ring {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.stat-card[data-accent="qa"] .stat-ring { background: radial-gradient(circle, rgba(96,165,250,0.2), transparent 70%); }
+.stat-card[data-accent="stale"] .stat-ring { background: radial-gradient(circle, rgba(251,191,36,0.2), transparent 70%); }
+.stat-card[data-accent="warn"] .stat-ring { background: radial-gradient(circle, rgba(248,113,113,0.2), transparent 70%); }
+.stat-card[data-accent="progress"] .stat-ring { background: radial-gradient(circle, var(--brand-glow), transparent 70%); }
+
+.stat-num {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label { font-size: 0.8rem; color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+  padding-bottom: 3rem;
+}
+
+.panel {
+  grid-column: span 12;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease;
+}
+
+.panel:hover { border-color: rgba(255, 255, 255, 0.12); }
+
+@media (min-width: 768px) {
+  .checklist-panel { grid-column: span 5; }
+  .panel:nth-child(2) { grid-column: span 7; }
+  .panel:nth-child(3) { grid-column: span 6; }
+  .panel:nth-child(4) { grid-column: span 6; }
+  .links-panel { grid-column: span 12; }
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.panel-head h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.ghost-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--surface-hover);
+}
+
+.checklist { list-style: none; }
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: opacity 0.35s ease, transform 0.2s ease;
+  animation: slideIn 0.5s ease backwards;
+}
+
+.check-item:last-child { border-bottom: none; }
+
+.check-item.done { opacity: 0.45; }
+
+.check-item.done .check-label {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.check-box {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.25s, background 0.25s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-item.done .check-box {
+  background: linear-gradient(135deg, var(--brand), var(--brand-light));
+  border-color: transparent;
+}
+
+.check-box svg {
+  width: 14px;
+  height: 14px;
+  stroke: white;
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-item.done .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.check-label { font-size: 0.9rem; line-height: 1.4; }
+.check-label small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 0.15rem; }
+
+.progress-bar-wrap {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  margin-top: 1rem;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brand), var(--brand-light));
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.progress-text {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.ticket-list, .prompt-list { list-style: none; }
+
+.ticket-item, .prompt-item, .empty-state {
+  animation: slideIn 0.45s ease backwards;
+}
+
+.empty-state {
+  padding: 1rem 0.85rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.ticket-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.ticket-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  transform: translateX(4px);
+}
+
+.ticket-key {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: rgba(97, 10, 221, 0.22);
+  color: #c4b5fd;
+}
+
+.ticket-body { flex: 1; min-width: 0; }
+.ticket-summary {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ticket-meta { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+
+.ticket-item a { color: inherit; text-decoration: none; display: contents; }
+
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.tab {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.tab.active {
+  background: rgba(97, 10, 221, 0.15);
+  color: var(--brand-light);
+  border-color: rgba(97, 10, 221, 0.4);
+}
+
+.prompt-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.prompt-item:last-child { border-bottom: none; }
+
+.prompt-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: rgba(97, 10, 221, 0.25);
+  color: #e9dafd;
+}
+
+.prompt-name { font-size: 0.85rem; font-weight: 600; }
+.prompt-text { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+.prompt-item a { color: inherit; text-decoration: none; }
+
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.65rem;
+}
+
+.link-card {
+  display: block;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: transform 0.25s ease, border-color 0.25s, box-shadow 0.25s;
+  animation: slideIn 0.4s ease backwards;
+}
+
+.link-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(97, 10, 221, 0.45);
+  box-shadow: 0 6px 24px var(--brand-glow);
+}
+
+.link-chip {
+  font-size: 0.72rem;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  transition: background 0.2s;
+}
+
+.link-chip:hover { background: rgba(96, 165, 250, 0.1); }
+
+.footer {
+  text-align: center;
+  padding-bottom: 2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: reveal 0.7s ease forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes reveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20width%3D%2298%22%20height%3D%2232%22%20viewBox%3D%220%200%2098%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%0A%20%20%3Cg%20clip-path%3D%22url%28%23ryve-logo-white-clip%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M38.0387%2023.6902L35.0452%2018.4515H32.9032V23.6902H29.5742V8.30957H35.7936C36.8%208.30957%2037.7291%208.51602%2038.5291%208.95473C39.3549%209.39344%2040%209.98699%2040.4645%2010.7612C40.9291%2011.5354%2041.1613%2012.4128%2041.1613%2013.3934C41.1613%2014.3741%2040.9033%2015.2515%2040.4129%2016.0515C39.9226%2016.8515%2039.2258%2017.4451%2038.3742%2017.858L41.7807%2023.6902H38.0387ZM32.9032%2011.3805V15.3547H35.5613C36.2323%2015.3547%2036.7742%2015.1741%2037.1871%2014.8128C37.6%2014.4515%2037.7807%2013.9612%2037.7807%2013.3934C37.7807%2012.8257%2037.7032%2012.6451%2037.5226%2012.3612C37.342%2012.0515%2037.0839%2011.8192%2036.7484%2011.6644C36.4129%2011.4838%2036.0258%2011.4063%2035.5613%2011.4063H32.9032V11.3805Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M56.051%208.30957L50.6574%2017.4709V23.6902H47.2252V17.4451L41.8574%208.30957H45.3929L48.9542%2014.4515L52.5155%208.30957H56.051Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M67.9232%208.30957H71.5361L65.7296%2023.6902H62.5813L56.5684%208.30957H60.2329L64.1296%2019.1741L67.8974%208.30957H67.9232Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M76.9286%2020.5934H82.8899V23.6902H73.5996V8.30957H82.8383V11.3805H76.9544V14.3999H82.2706V17.4192H76.9544V20.5934H76.9286Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M81.0069%2032.051H16.0262C7.17461%2032.051%20-0.0253906%2024.851%20-0.0253906%2015.9994C-0.0253906%207.14775%207.17461%20-0.0522461%2016.0262%20-0.0522461H81.0069C89.8585%20-0.0522461%2097.0585%207.14775%2097.0585%2015.9994C97.0585%2024.851%2089.8585%2032.051%2081.0069%2032.051ZM16.0262%202.86388C8.77461%202.86388%202.89074%208.77356%202.89074%2015.9994C2.89074%2023.2252%208.80042%2029.1349%2016.0262%2029.1349H81.0069C88.2585%2029.1349%2094.1424%2023.2252%2094.1424%2015.9994C94.1424%208.77356%2088.2327%202.86388%2081.0069%202.86388H16.0262Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16.1534%2023.0974C20.0729%2023.0974%2023.2502%2019.92%2023.2502%2016.0006C23.2502%2012.0811%2020.0729%208.90381%2016.1534%208.90381C12.234%208.90381%209.05664%2012.0811%209.05664%2016.0006C9.05664%2019.92%2012.234%2023.0974%2016.1534%2023.0974Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3CclipPath%20id%3D%22ryve-logo-white-clip%22%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%2297.0323%22%20height%3D%2232%22%20fill%3D%22white%22/%3E%0A%20%20%20%20%3C/clipPath%3E%0A%20%20%3C/defs%3E%0A%3C/svg%3E%0A" type="image/svg+xml" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><div class="orb orb-brand"></div></div>
+  <header class="header reveal">
+    <div class="header-top">
+      <img src="data:image/svg+xml,%3Csvg%20width%3D%2298%22%20height%3D%2232%22%20viewBox%3D%220%200%2098%2032%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%0A%20%20%3Cg%20clip-path%3D%22url%28%23ryve-logo-white-clip%29%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M38.0387%2023.6902L35.0452%2018.4515H32.9032V23.6902H29.5742V8.30957H35.7936C36.8%208.30957%2037.7291%208.51602%2038.5291%208.95473C39.3549%209.39344%2040%209.98699%2040.4645%2010.7612C40.9291%2011.5354%2041.1613%2012.4128%2041.1613%2013.3934C41.1613%2014.3741%2040.9033%2015.2515%2040.4129%2016.0515C39.9226%2016.8515%2039.2258%2017.4451%2038.3742%2017.858L41.7807%2023.6902H38.0387ZM32.9032%2011.3805V15.3547H35.5613C36.2323%2015.3547%2036.7742%2015.1741%2037.1871%2014.8128C37.6%2014.4515%2037.7807%2013.9612%2037.7807%2013.3934C37.7807%2012.8257%2037.7032%2012.6451%2037.5226%2012.3612C37.342%2012.0515%2037.0839%2011.8192%2036.7484%2011.6644C36.4129%2011.4838%2036.0258%2011.4063%2035.5613%2011.4063H32.9032V11.3805Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M56.051%208.30957L50.6574%2017.4709V23.6902H47.2252V17.4451L41.8574%208.30957H45.3929L48.9542%2014.4515L52.5155%208.30957H56.051Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M67.9232%208.30957H71.5361L65.7296%2023.6902H62.5813L56.5684%208.30957H60.2329L64.1296%2019.1741L67.8974%208.30957H67.9232Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M76.9286%2020.5934H82.8899V23.6902H73.5996V8.30957H82.8383V11.3805H76.9544V14.3999H82.2706V17.4192H76.9544V20.5934H76.9286Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M81.0069%2032.051H16.0262C7.17461%2032.051%20-0.0253906%2024.851%20-0.0253906%2015.9994C-0.0253906%207.14775%207.17461%20-0.0522461%2016.0262%20-0.0522461H81.0069C89.8585%20-0.0522461%2097.0585%207.14775%2097.0585%2015.9994C97.0585%2024.851%2089.8585%2032.051%2081.0069%2032.051ZM16.0262%202.86388C8.77461%202.86388%202.89074%208.77356%202.89074%2015.9994C2.89074%2023.2252%208.80042%2029.1349%2016.0262%2029.1349H81.0069C88.2585%2029.1349%2094.1424%2023.2252%2094.1424%2015.9994C94.1424%208.77356%2088.2327%202.86388%2081.0069%202.86388H16.0262Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%20%20%3Cpath%20d%3D%22M16.1534%2023.0974C20.0729%2023.0974%2023.2502%2019.92%2023.2502%2016.0006C23.2502%2012.0811%2020.0729%208.90381%2016.1534%208.90381C12.234%208.90381%209.05664%2012.0811%209.05664%2016.0006C9.05664%2019.92%2012.234%2023.0974%2016.1534%2023.0974Z%22%20fill%3D%22white%22%20fill-opacity%3D%221%22/%3E%0A%20%20%3C/g%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3CclipPath%20id%3D%22ryve-logo-white-clip%22%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%2297.0323%22%20height%3D%2232%22%20fill%3D%22white%22/%3E%0A%20%20%20%20%3C/clipPath%3E%0A%20%20%3C/defs%3E%0A%3C/svg%3E%0A" alt="Ryve" class="brand-logo" height="32" />
+      <p class="updated" id="updated-label">Loading…</p>
+    </div>
+    <h1>Daily PM Checklist</h1>
+    <p class="subtitle">Hershey · Ryve</p>
+  </header>
+  <section class="stats reveal" style="--delay: 0.1s">
+    <article class="stat-card" data-accent="qa"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">Ready for QA</p></article>
+    <article class="stat-card" data-accent="stale"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">Stale (2+ days)</p></article>
+    <article class="stat-card" data-accent="warn"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">Unassigned</p></article>
+    <article class="stat-card" data-accent="progress"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">In Progress</p></article>
+  </section>
+  <main class="grid">
+    <section class="panel checklist-panel reveal" style="--delay: 0.15s">
+      <div class="panel-head"><h2>Morning routine</h2><button type="button" class="ghost-btn" id="reset-checklist">Reset</button></div>
+      <ul class="checklist" id="checklist"></ul>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <p class="progress-text"><span id="done-count">0</span> of <span id="total-count">0</span> done</p>
+    </section>
+    <section class="panel reveal" style="--delay: 0.2s">
+      <div class="panel-head"><h2>Ready for QA</h2><a class="link-chip" id="link-qa-filter" href="#" target="_blank" rel="noopener">Jira filter</a></div>
+      <ul class="ticket-list" id="qa-list"></ul>
+    </section>
+    <section class="panel reveal" style="--delay: 0.25s">
+      <div class="panel-head"><h2>Needs attention</h2></div>
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="stale">Stale</button>
+        <button type="button" class="tab" data-tab="unassigned">Unassigned</button>
+      </div>
+      <ul class="ticket-list" id="attention-list"></ul>
+    </section>
+    <section class="panel reveal" style="--delay: 0.3s">
+      <div class="panel-head"><h2>Dev check-ins</h2></div>
+      <ul class="prompt-list" id="prompt-list"></ul>
+    </section>
+    <section class="panel links-panel reveal" style="--delay: 0.35s">
+      <div class="panel-head"><h2>Quick links</h2></div>
+      <div class="link-grid" id="link-grid"></div>
+    </section>
+  </main>
+  <footer class="footer reveal" style="--delay: 0.4s"><p>Auto-refreshes via Cursor Automation</p></footer>
+  <script>window.EMBEDDED_PM_DATA = {"updatedAt": "2026-08-19T16:25:00-04:00", "summary": {"qaCount": 11, "staleCount": 5, "unassignedCount": 1, "inProgressCount": 10}, "qaQueue": [{"key": "RV-689", "summary": "Update the referral logic based on offices.", "assignee": "Ivan Palamarchuk", "url": "https://tzul.atlassian.net/browse/RV-689"}, {"key": "RV-811", "summary": "Remove here srvice from admin portal", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-811"}, {"key": "RV-710", "summary": "Driver Sign UP Recovery System", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-710"}, {"key": "RV-806", "summary": "Allow decimal percents on zip extra fees (need BCF 3.6%)", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-806"}, {"key": "RV-775", "summary": "cash ride flow", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-775"}, {"key": "RV-246", "summary": "Create Ticketing System, We can merge it from arrive.", "assignee": "Bogdan Shuplyak", "url": "https://tzul.atlassian.net/browse/RV-246"}, {"key": "RV-475", "summary": "Update ride price calculation based on ride classes", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-475"}, {"key": "RV-784", "summary": "ORS-First Geocoding With Google Fallback", "assignee": "Bogdan Shuplyak", "url": "https://tzul.atlassian.net/browse/RV-784"}, {"key": "RV-786", "summary": "Add log if drivers was deleted", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-786"}, {"key": "RV-764", "summary": "Enable OS autofill on registration fields in the driver and rider apps", "assignee": "Oleg Voytik", "url": "https://tzul.atlassian.net/browse/RV-764"}, {"key": "RV-472", "summary": "Update or add logic for increase price when drivers more than rides", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-472"}], "stale": [{"key": "RV-59", "summary": "MonoRepo Deployments", "status": "In Progress", "assignee": "Unassigned", "url": "https://tzul.atlassian.net/browse/RV-59"}, {"key": "RV-472", "summary": "Update or add logic for increase price when drivers more than rides", "status": "Ready for QA", "assignee": "Andrii Tarasenko", "url": "https://tzul.atlassian.net/browse/RV-472"}, {"key": "RV-653", "summary": "fix errors from Sentry logs", "status": "In Progress", "assignee": "Ivan Palamarchuk", "url": "https://tzul.atlassian.net/browse/RV-653"}, {"key": "RV-757", "summary": "Add unit tests to cover all app", "status": "In Progress", "assignee": "Oleg Voytik", "url": "https://tzul.atlassian.net/browse/RV-757"}, {"key": "RV-764", "summary": "Enable OS autofill on registration fields", "status": "Ready for QA", "assignee": "Oleg Voytik", "url": "https://tzul.atlassian.net/browse/RV-764"}], "unassigned": [{"key": "RV-59", "summary": "MonoRepo Deployments", "status": "In Progress", "url": "https://tzul.atlassian.net/browse/RV-59"}], "checkInPrompts": [{"name": "Ivan", "text": "RV-813 (front part) + RV-816 (Sentry regression) — status update?", "url": "https://tzul.atlassian.net/browse/RV-813"}, {"name": "Andrii", "text": "6 items in QA queue — which are priority for testing today?", "url": "https://tzul.atlassian.net/browse/RV-811"}, {"name": "Oleg", "text": "RV-764 (OS autofill, Ready for QA) — ready for your test?", "url": "https://tzul.atlassian.net/browse/RV-764"}, {"name": "Bogdan", "text": "RV-784 (ORS geocoding, Ready for QA) — any blockers?", "url": "https://tzul.atlassian.net/browse/RV-784"}], "links": {"jira": "https://tzul.atlassian.net/jira/software/projects/RV/boards", "admin": "https://admin.ryve.com/nova", "supportTickets": "https://admin.ryve.com/nova/resources/support-tickets", "slackCanvas": "https://ryve-workspace.slack.com/docs/T07N9H1MZ7X/F0BR4M76RB5"}};</script>
+  <script>const STORAGE_KEY = "ryve-pm-checklist-v1";
+
+const CHECKLIST_ITEMS = [
+  {
+    id: "dev",
+    label: "Ryve dev check-in",
+    hint: "Ping Ivan, Oleg, Andrii, Bogdan as applicable",
+  },
+  {
+    id: "trips",
+    label: "Trip coverage",
+    hint: "Verify scheduled rides have drivers in Ryve Admin",
+  },
+  {
+    id: "support-answer",
+    label: "Answer all support tickets in backend",
+    hint: "Ryve Nova → Support → Support Tickets — reply to every pending ticket",
+  },
+  {
+    id: "support-kb",
+    label: "Support Q&A / knowledge base review",
+    hint: "Confluence space R + Chatbase bot gaps for rider/driver/admin Q&A",
+  },
+  {
+    id: "qa-test",
+    label: "Test Ready for QA items",
+    hint: "See live RV queue below",
+  },
+  {
+    id: "jira",
+    label: "Jira — Ryve (RV)",
+    hint: "Blockers, unassigned, stale items",
+  },
+  {
+    id: "eod",
+    label: "End-of-day wrap-up",
+    hint: "Note what moved, what's stuck, tomorrow's priorities",
+  },
+];
+
+const JIRA_QA_FILTER =
+  "https://tzul.atlassian.net/issues/?jql=" +
+  encodeURIComponent('project = RV AND status = "Ready for QA"');
+
+let data = null;
+let activeTab = "stale";
+
+async function loadData() {
+  data = window.EMBEDDED_PM_DATA;
+  if (location.protocol !== "file:" && location.protocol !== "null:") {
+    try {
+      const res = await fetch("data.json?" + Date.now());
+      if (res.ok) data = await res.json();
+    } catch {
+      /* keep embedded fallback */
+    }
+  }
+  if (!data) {
+    document.body.innerHTML =
+      '<div style="font-family:sans-serif;padding:2rem;text-align:center;color:#fff;background:#0a0b10;min-height:100vh">' +
+      "<h1>Could not load dashboard data</h1>" +
+      "<p>Open <strong>standalone.html</strong> or run: <code>python3 -m http.server 8765</code></p></div>";
+  }
+}
+
+function formatUpdated(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/New_York",
+  });
+}
+
+function animateCounter(el, target) {
+  const duration = 900;
+  const start = performance.now();
+  const from = 0;
+
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (target - from) * eased);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderStats() {
+  const s = data.summary;
+  document.getElementById("updated-label").textContent =
+    "Updated " + formatUpdated(data.updatedAt);
+
+  animateCounter(
+    document.querySelector('[data-accent="qa"] .stat-num'),
+    s.qaCount
+  );
+  animateCounter(
+    document.querySelector('[data-accent="stale"] .stat-num'),
+    s.staleCount
+  );
+  animateCounter(
+    document.querySelector('[data-accent="warn"] .stat-num'),
+    s.unassignedCount
+  );
+  animateCounter(
+    document.querySelector('[data-accent="progress"] .stat-num'),
+    s.inProgressCount
+  );
+}
+
+function getSavedState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function renderChecklist() {
+  const saved = getSavedState();
+  const today = new Date().toDateString();
+  const checked = saved.date === today ? saved.checked || {} : {};
+
+  const list = document.getElementById("checklist");
+  list.innerHTML = "";
+
+  CHECKLIST_ITEMS.forEach((item, i) => {
+    const li = document.createElement("li");
+    li.className = "check-item" + (checked[item.id] ? " done" : "");
+    li.style.animationDelay = i * 0.05 + "s";
+    li.dataset.id = item.id;
+
+    li.innerHTML = `
+      <div class="check-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="check-label">
+        ${item.label}
+        <small>${item.hint}</small>
+      </div>
+    `;
+
+    li.addEventListener("click", () => {
+      li.classList.toggle("done");
+      const state = getSavedState();
+      const c = state.date === today ? state.checked || {} : {};
+      c[item.id] = li.classList.contains("done");
+      saveState({ date: today, checked: c });
+      updateProgress();
+    });
+
+    list.appendChild(li);
+  });
+
+  document.getElementById("total-count").textContent = CHECKLIST_ITEMS.length;
+  updateProgress(checked);
+}
+
+function updateProgress(forcedChecked) {
+  const today = new Date().toDateString();
+  const saved = getSavedState();
+  const checked =
+    forcedChecked ||
+    (saved.date === today ? saved.checked || {} : {});
+
+  const done = CHECKLIST_ITEMS.filter((i) => checked[i.id]).length;
+  const total = CHECKLIST_ITEMS.length;
+  const pct = total ? (done / total) * 100 : 0;
+
+  document.getElementById("done-count").textContent = done;
+  document.getElementById("progress-bar").style.width = pct + "%";
+}
+
+function renderTicketList(containerId, tickets, showStatus) {
+  const ul = document.getElementById(containerId);
+  ul.innerHTML = "";
+
+  if (!tickets.length) {
+    const li = document.createElement("li");
+    li.className = "empty-state";
+    li.textContent = "Nothing in this queue right now.";
+    ul.appendChild(li);
+    return;
+  }
+
+  tickets.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.className = "ticket-item";
+    li.style.animationDelay = i * 0.04 + "s";
+
+    const meta = showStatus
+      ? `${t.status}${t.assignee ? " · " + t.assignee : ""}`
+      : t.assignee || "";
+
+    li.innerHTML = `
+      <a href="${t.url}" target="_blank" rel="noopener">
+        <span class="ticket-key">${t.key}</span>
+        <div class="ticket-body">
+          <div class="ticket-summary">${t.summary}</div>
+          ${meta ? `<div class="ticket-meta">${meta}</div>` : ""}
+        </div>
+      </a>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function renderAttention() {
+  const list =
+    activeTab === "stale" ? data.stale : data.unassigned;
+  renderTicketList("attention-list", list, true);
+}
+
+function renderPrompts() {
+  const ul = document.getElementById("prompt-list");
+  ul.innerHTML = "";
+
+  data.checkInPrompts.forEach((p, i) => {
+    const li = document.createElement("li");
+    li.className = "prompt-item";
+    li.style.animationDelay = i * 0.06 + "s";
+    li.innerHTML = `
+      <a href="${p.url}" target="_blank" rel="noopener">
+        <div class="prompt-avatar">${p.name.charAt(0)}</div>
+        <div>
+          <div class="prompt-name">${p.name}</div>
+          <div class="prompt-text">${p.text}</div>
+        </div>
+      </a>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function renderLinks() {
+  const links = [
+    { label: "Ryve Jira", url: data.links.jira },
+    { label: "Ryve Support Tickets", url: data.links.supportTickets },
+    { label: "Ryve Admin", url: data.links.admin },
+    { label: "Slack Canvas", url: data.links.slackCanvas },
+  ];
+
+  const grid = document.getElementById("link-grid");
+  grid.innerHTML = "";
+
+  links.forEach((l, i) => {
+    const a = document.createElement("a");
+    a.className = "link-card";
+    a.href = l.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = l.label;
+    a.style.animationDelay = i * 0.05 + "s";
+    grid.appendChild(a);
+  });
+
+  document.getElementById("link-qa-filter").href = JIRA_QA_FILTER;
+}
+
+function bindTabs() {
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      renderAttention();
+    });
+  });
+}
+
+document.getElementById("reset-checklist").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderChecklist();
+});
+
+async function init() {
+  await loadData();
+  if (!data) return;
+  renderStats();
+  renderChecklist();
+  renderTicketList("qa-list", data.qaQueue, false);
+  renderAttention();
+  renderPrompts();
+  renderLinks();
+  bindTabs();
+}
+
+init();
+</script>
+</body>
+</html>
