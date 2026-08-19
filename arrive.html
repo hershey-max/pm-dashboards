@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arrive — Daily PM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>:root {
+  --bg: #0a0b10;
+  --surface: rgba(255, 255, 255, 0.04);
+  --surface-hover: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #f0f2f8;
+  --muted: #8b92a8;
+  --brand: #3fae66;
+  --brand-light: #62bd84;
+  --brand-glow: rgba(63, 174, 102, 0.32);
+  --accent: #60a5fa;
+  --stale: #fbbf24;
+  --warn: #f87171;
+  --radius: 16px;
+  --font: "DM Sans", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: float 18s ease-in-out infinite;
+}
+
+.orb-brand {
+  width: 480px;
+  height: 480px;
+  background: var(--brand-glow);
+  bottom: -120px;
+  left: -80px;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(24px, -16px) scale(1.05); }
+  66% { transform: translate(-16px, 20px) scale(0.96); }
+}
+
+.header, .stats, .grid, .footer {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.header {
+  padding-top: 2.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.brand-logo {
+  height: 28px;
+  width: auto;
+  display: block;
+  animation: logoFadeIn 0.8s ease 0.1s backwards;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.34, 1.2, 0.64, 1), filter 0.3s ease;
+}
+
+.brand-logo:hover {
+  opacity: 1;
+  transform: translateY(-2px) scale(1.02);
+  filter: drop-shadow(0 0 14px var(--brand-glow));
+}
+
+@keyframes logoFadeIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.updated {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.header h1 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--brand-light);
+}
+
+.subtitle { color: var(--muted); margin-top: 0.25rem; font-size: 0.95rem; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+  backdrop-filter: blur(12px);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.stat-card[data-accent="qa"]:hover { box-shadow: 0 8px 32px rgba(96, 165, 250, 0.15); }
+.stat-card[data-accent="stale"]:hover { box-shadow: 0 8px 32px rgba(251, 191, 36, 0.12); }
+.stat-card[data-accent="warn"]:hover { box-shadow: 0 8px 32px rgba(248, 113, 113, 0.12); }
+.stat-card[data-accent="progress"]:hover { box-shadow: 0 8px 32px var(--brand-glow); }
+
+.stat-ring {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.stat-card[data-accent="qa"] .stat-ring { background: radial-gradient(circle, rgba(96,165,250,0.2), transparent 70%); }
+.stat-card[data-accent="stale"] .stat-ring { background: radial-gradient(circle, rgba(251,191,36,0.2), transparent 70%); }
+.stat-card[data-accent="warn"] .stat-ring { background: radial-gradient(circle, rgba(248,113,113,0.2), transparent 70%); }
+.stat-card[data-accent="progress"] .stat-ring { background: radial-gradient(circle, var(--brand-glow), transparent 70%); }
+
+.stat-num {
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-label { font-size: 0.8rem; color: var(--muted); }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+  padding-bottom: 3rem;
+}
+
+.panel {
+  grid-column: span 12;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease;
+}
+
+.panel:hover { border-color: rgba(255, 255, 255, 0.12); }
+
+@media (min-width: 768px) {
+  .checklist-panel { grid-column: span 5; }
+  .panel:nth-child(2) { grid-column: span 7; }
+  .panel:nth-child(3) { grid-column: span 6; }
+  .panel:nth-child(4) { grid-column: span 6; }
+  .links-panel { grid-column: span 12; }
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.panel-head h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.ghost-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: var(--surface-hover);
+}
+
+.checklist { list-style: none; }
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: opacity 0.35s ease, transform 0.2s ease;
+  animation: slideIn 0.5s ease backwards;
+}
+
+.check-item:last-child { border-bottom: none; }
+
+.check-item.done { opacity: 0.45; }
+
+.check-item.done .check-label {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.check-box {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.25s, background 0.25s, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-item.done .check-box {
+  background: linear-gradient(135deg, var(--brand), var(--brand-light));
+  border-color: transparent;
+}
+
+.check-box svg {
+  width: 14px;
+  height: 14px;
+  stroke: white;
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-item.done .check-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.check-label { font-size: 0.9rem; line-height: 1.4; }
+.check-label small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 0.15rem; }
+
+.progress-bar-wrap {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  margin-top: 1rem;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--brand), var(--brand-light));
+  border-radius: 999px;
+  transition: width 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.progress-text {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.ticket-list, .prompt-list { list-style: none; }
+
+.ticket-item, .prompt-item, .empty-state {
+  animation: slideIn 0.45s ease backwards;
+}
+
+.empty-state {
+  padding: 1rem 0.85rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.ticket-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.ticket-item:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+  transform: translateX(4px);
+}
+
+.ticket-key {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: rgba(63, 174, 102, 0.2);
+  color: #86efac;
+}
+
+.ticket-body { flex: 1; min-width: 0; }
+.ticket-summary {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ticket-meta { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+
+.ticket-item a { color: inherit; text-decoration: none; display: contents; }
+
+.tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.tab {
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.tab.active {
+  background: rgba(63, 174, 102, 0.15);
+  color: var(--brand-light);
+  border-color: rgba(63, 174, 102, 0.45);
+}
+
+.prompt-item {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.prompt-item:last-child { border-bottom: none; }
+
+.prompt-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: rgba(63, 174, 102, 0.25);
+  color: #d8efe1;
+}
+
+.prompt-name { font-size: 0.85rem; font-weight: 600; }
+.prompt-text { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+.prompt-item a { color: inherit; text-decoration: none; }
+
+.link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.65rem;
+}
+
+.link-card {
+  display: block;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: transform 0.25s ease, border-color 0.25s, box-shadow 0.25s;
+  animation: slideIn 0.4s ease backwards;
+}
+
+.link-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(63, 174, 102, 0.45);
+  box-shadow: 0 6px 24px var(--brand-glow);
+}
+
+.link-chip {
+  font-size: 0.72rem;
+  color: var(--accent);
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  transition: background 0.2s;
+}
+
+.link-chip:hover { background: rgba(96, 165, 250, 0.1); }
+
+.footer {
+  text-align: center;
+  padding-bottom: 2rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: reveal 0.7s ease forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes reveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+  <link rel="icon" href="data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%3Csvg%20id%3D%22Layer_2%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2288.75%22%20height%3D%2232%22%20viewBox%3D%220%200%202604.2539%20938.9904%22%3E%3Cg%20id%3D%22Components%22%3E%3Cg%20id%3D%22_7bc67404-8aa4-4939-a3b8-1dc0c6475131_5%22%3E%3Cpath%20d%3D%22m1735.1821%2C921.8836v15.6692h-75.4634v-100.6178h73.4515v15.6656h-54.7662v26.1622h48.586v15.3802h-48.586v27.7407h56.7781Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1865.5814%2C937.5528l-27.3109-38.2338-27.0219%2C38.2338h-21.2751l37.3741-51.3167-35.3622-49.3012h21.1306l25.7288%2C35.792%2C25.4434-35.792h20.2673l-35.2177%2C48.5824%2C37.8039%2C52.0355h-21.5605Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2009.1649%2C841.2478c6.4692%2C2.8752%2C11.4286%2C6.9966%2C14.8781%2C12.3605%2C3.4495%2C5.3675%2C5.1725%2C11.7392%2C5.1725%2C19.1187%2C0%2C7.2819-1.723%2C13.632-5.1725%2C19.0428-3.4495%2C5.4181-8.4089%2C9.5612-14.8781%2C12.4364-6.4692%2C2.8752-14.0654%2C4.3092-22.7813%2C4.3092h-22.7127v29.0374h-18.6852v-100.6178h41.3979c8.7159%2C0%2C16.3121%2C1.4376%2C22.7813%2C4.3128Zm-5.1039%2C46.2815c4.2153-3.4495%2C6.3247-8.3836%2C6.3247-14.8023s-2.1094-11.3564-6.3247-14.8059c-4.2153-3.4495-10.3992-5.1761-18.5408-5.1761h-21.8494v39.9603h21.8494c8.1416%2C0%2C14.3255-1.723%2C18.5408-5.1761Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2156.7324%2C937.5528l-20.5563-29.4673c-.8633.0975-2.1564.1445-3.8794.1445h-22.7127v29.3228h-18.6852v-100.6178h41.3979c8.7159%2C0%2C16.3121%2C1.4376%2C22.7813%2C4.3128%2C6.4692%2C2.8752%2C11.4286%2C6.9966%2C14.8781%2C12.3605%2C3.4495%2C5.3675%2C5.1725%2C11.7392%2C5.1725%2C19.1187%2C0%2C7.5709-1.8458%2C14.0871-5.5337%2C19.5485-3.6879%2C5.4615-8.9832%2C9.5359-15.8823%2C12.216l23.1425%2C33.0613h-20.1228Zm-6.7582-79.6317c-4.2153-3.4495-10.3992-5.1761-18.5408-5.1761h-21.8494v40.1048h21.8494c8.1416%2C0%2C14.3255-1.7482%2C18.5408-5.2483%2C4.2153-3.4965%2C6.3247-8.4559%2C6.3247-14.8745s-2.1094-11.3564-6.3247-14.8059Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2314.9592%2C921.8836v15.6692h-75.4634v-100.6178h73.4515v15.6656h-54.7662v26.1622h48.586v15.3802h-48.586v27.7407h56.7781Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2388.7682%2C935.6854c-7.235-2.2034-12.9601-5.1255-17.1754-8.7701l6.4692-14.5169c4.1178%2C3.2581%2C9.1747%2C5.9166%2C15.1635%2C7.9791%2C5.9888%2C2.0589%2C12.0029%2C3.0883%2C18.0387%2C3.0883%2C7.4734%2C0%2C13.0576-1.1956%2C16.7456-3.594%2C3.6879-2.3948%2C5.5337-5.5554%2C5.5337-9.4853%2C0-2.8752-1.0294-5.2483-3.0883-7.1158-2.0625-1.8674-4.674-3.3267-7.8346-4.3851-3.1642-1.0511-7.4734-2.2503-12.9384-3.594-7.6648-1.8169-13.8704-3.641-18.613-5.4615-4.7426-1.8169-8.8171-4.6704-12.2196-8.5534-3.4026-3.8794-5.1002-9.1277-5.1002-15.7378%2C0-5.5554%2C1.5098-10.6123%2C4.5259-15.1635%2C3.0197-4.5512%2C7.5709-8.1705%2C13.6572-10.8543%2C6.0827-2.6802%2C13.5344-4.0238%2C22.3515-4.0238%2C6.1297%2C0%2C12.1691.7694%2C18.1109%2C2.3009%2C5.9419%2C1.5315%2C11.0674%2C3.7349%2C15.3802%2C6.6101l-5.8949%2C14.5169c-4.4067-2.5862-9.0085-4.5476-13.7981-5.8913-4.7932-1.3401-9.4383-2.0119-13.9426-2.0119-7.3795%2C0-12.8662%2C1.2462-16.4566%2C3.7349-3.594%2C2.4959-5.3928%2C5.801-5.3928%2C9.9187%2C0%2C2.8752%2C1.0294%2C5.2231%2C3.0919%2C7.0435%2C2.0589%2C1.8205%2C4.6704%2C3.2581%2C7.8346%2C4.3128%2C3.1606%2C1.0547%2C7.4734%2C2.2539%2C12.9348%2C3.594%2C7.4734%2C1.723%2C13.6067%2C3.5218%2C18.3999%2C5.3892%2C4.7896%2C1.8674%2C8.8857%2C4.721%2C12.2883%2C8.5534%2C3.4026%2C3.8324%2C5.1039%2C9.0085%2C5.1039%2C15.5247%2C0%2C5.559-1.5098%2C10.587-4.5295%2C15.0912-3.0161%2C4.5043-7.5926%2C8.0983-13.7259%2C10.782-6.1333%2C2.6802-13.6067%2C4.0238-22.4237%2C4.0238-7.7623%2C0-15.261-1.1017-22.496-3.305Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2523.354%2C935.6854c-7.235-2.2034-12.9601-5.1255-17.1754-8.7701l6.4692-14.5169c4.1178%2C3.2581%2C9.1747%2C5.9166%2C15.1635%2C7.9791%2C5.9888%2C2.0589%2C12.0029%2C3.0883%2C18.0387%2C3.0883%2C7.4734%2C0%2C13.0576-1.1956%2C16.7456-3.594%2C3.6879-2.3948%2C5.5337-5.5554%2C5.5337-9.4853%2C0-2.8752-1.0294-5.2483-3.0883-7.1158-2.0625-1.8674-4.674-3.3267-7.8346-4.3851-3.1642-1.0511-7.4734-2.2503-12.9384-3.594-7.6648-1.8169-13.8704-3.641-18.613-5.4615-4.7426-1.8169-8.8171-4.6704-12.2196-8.5534-3.4026-3.8794-5.1002-9.1277-5.1002-15.7378%2C0-5.5554%2C1.5098-10.6123%2C4.5259-15.1635%2C3.0197-4.5512%2C7.5709-8.1705%2C13.6572-10.8543%2C6.0827-2.6802%2C13.5344-4.0238%2C22.3515-4.0238%2C6.1297%2C0%2C12.1691.7694%2C18.1109%2C2.3009%2C5.9419%2C1.5315%2C11.0674%2C3.7349%2C15.3802%2C6.6101l-5.8949%2C14.5169c-4.4067-2.5862-9.0085-4.5476-13.7981-5.8913-4.7932-1.3401-9.4383-2.0119-13.9426-2.0119-7.3795%2C0-12.8662%2C1.2462-16.4566%2C3.7349-3.594%2C2.4959-5.3928%2C5.801-5.3928%2C9.9187%2C0%2C2.8752%2C1.0294%2C5.2231%2C3.0919%2C7.0435%2C2.0589%2C1.8205%2C4.6704%2C3.2581%2C7.8346%2C4.3128%2C3.1606%2C1.0547%2C7.4734%2C2.2539%2C12.9348%2C3.594%2C7.4734%2C1.723%2C13.6067%2C3.5218%2C18.3999%2C5.3892%2C4.7896%2C1.8674%2C8.8857%2C4.721%2C12.2883%2C8.5534%2C3.4026%2C3.8324%2C5.1039%2C9.0085%2C5.1039%2C15.5247%2C0%2C5.559-1.5098%2C10.587-4.5295%2C15.0912-3.0161%2C4.5043-7.5926%2C8.0983-13.7259%2C10.782-6.1333%2C2.6802-13.6067%2C4.0238-22.4237%2C4.0238-7.7623%2C0-15.261-1.1017-22.496-3.305Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m40.0631%2C160.5572v134.3908h306.5388v73.327h-145.561c-57.0581%2C0-104.7696%2C17.7241-143.2536%2C53.2954C19.3032%2C455.6842%2C0%2C499.753%2C0%2C553.7761c0%2C52.5671%2C19.3032%2C96.9997%2C57.7872%2C133.2994%2C38.4841%2C35.5706%2C86.1955%2C53.2947%2C143.2536%2C53.2947%2C69.6851%2C0%2C123.7082-23.6727%2C162.193-71.1411v57.7872h127.7139V160.5572H40.0631Zm306.5388%2C384.3569c0%2C23.6734-10.4411%2C42.8551-31.0795%2C57.6657-20.7592%2C14.9321-47.8315%2C22.2167-81.0961%2C22.2167-24.5226%2C0-44.7972-6.92-61.1861-21.003-16.2681-14.0822-24.4018-31.5641-24.4018-52.2025%2C0-20.7592%2C8.1337-37.9987%2C24.4018-51.7172%2C16.3889-13.7184%2C36.6635-20.5169%2C61.1861-20.5169h112.1756v65.5571Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m535.947%2C160.5583h309.8977v142.172h-165.5033v424.303h-144.3945V160.5583Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m890.844%2C160.5583h309.8977v142.172h-165.5033v424.303h-144.3945V160.5583Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1390.1354%2C727.0333h-144.3945V160.5583h144.3945v566.475Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1736.3774%2C528.4957L1948.9385%2C0h162.1743l-301.4222%2C727.0286h-149.9554l-234.362-566.475h164.3872l146.6169%2C367.9421Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2604.2539%2C444.9023c0%2C21.4903-1.488%2C37.7631-4.445%2C48.8755h-449.8472c9.6149%2C36.2942%2C27.9479%2C65.1673%2C54.9802%2C86.6386%2C27.0227%2C21.4808%2C59.4251%2C32.2117%2C97.1882%2C32.2117%2C30.3612%2C0%2C57.9371-6.2859%2C82.7564-18.8863%2C24.8002-12.5813%2C42.7613-28.8732%2C53.8737-48.866h154.3909c-20.7463%2C58.4999-57.7559%2C105.8969-111.0763%2C142.172-52.586%2C35.5406-113.2988%2C53.3109-182.1576%2C53.3109-86.6386%2C0-159.2174-28.1292-217.7077-84.4161-57.7559-56.2583-86.6386-126.9866-86.6386-212.1467%2C0-83.6721%2C28.8827-154.0093%2C86.6386-211.0403%2C59.2344-57.0119%2C131.794-85.5321%2C217.7077-85.5321s158.0823%2C28.5202%2C216.5917%2C85.5321c58.4903%2C56.2774%2C87.7451%2C127.0057%2C87.7451%2C212.1467Zm-452.0697-56.6494h296.5724c-9.6339-34.7966-27.967-62.5633-54.9897-83.3001-27.0322-20.7273-58.3091-31.1052-93.8497-31.1052s-66.6458%2C10.3779-93.306%2C31.1052c-26.6602%2C20.7368-44.8121%2C48.5035-54.4269%2C83.3001Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1649.4362%2C0l86.964%2C227.7281L1823.3642%2C0h-173.9279Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" type="image/svg+xml" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><div class="orb orb-brand"></div></div>
+  <header class="header reveal">
+    <div class="header-top">
+      <img src="data:image/svg+xml,%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22UTF-8%22%3F%3E%3Csvg%20id%3D%22Layer_2%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2288.75%22%20height%3D%2232%22%20viewBox%3D%220%200%202604.2539%20938.9904%22%3E%3Cg%20id%3D%22Components%22%3E%3Cg%20id%3D%22_7bc67404-8aa4-4939-a3b8-1dc0c6475131_5%22%3E%3Cpath%20d%3D%22m1735.1821%2C921.8836v15.6692h-75.4634v-100.6178h73.4515v15.6656h-54.7662v26.1622h48.586v15.3802h-48.586v27.7407h56.7781Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1865.5814%2C937.5528l-27.3109-38.2338-27.0219%2C38.2338h-21.2751l37.3741-51.3167-35.3622-49.3012h21.1306l25.7288%2C35.792%2C25.4434-35.792h20.2673l-35.2177%2C48.5824%2C37.8039%2C52.0355h-21.5605Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2009.1649%2C841.2478c6.4692%2C2.8752%2C11.4286%2C6.9966%2C14.8781%2C12.3605%2C3.4495%2C5.3675%2C5.1725%2C11.7392%2C5.1725%2C19.1187%2C0%2C7.2819-1.723%2C13.632-5.1725%2C19.0428-3.4495%2C5.4181-8.4089%2C9.5612-14.8781%2C12.4364-6.4692%2C2.8752-14.0654%2C4.3092-22.7813%2C4.3092h-22.7127v29.0374h-18.6852v-100.6178h41.3979c8.7159%2C0%2C16.3121%2C1.4376%2C22.7813%2C4.3128Zm-5.1039%2C46.2815c4.2153-3.4495%2C6.3247-8.3836%2C6.3247-14.8023s-2.1094-11.3564-6.3247-14.8059c-4.2153-3.4495-10.3992-5.1761-18.5408-5.1761h-21.8494v39.9603h21.8494c8.1416%2C0%2C14.3255-1.723%2C18.5408-5.1761Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2156.7324%2C937.5528l-20.5563-29.4673c-.8633.0975-2.1564.1445-3.8794.1445h-22.7127v29.3228h-18.6852v-100.6178h41.3979c8.7159%2C0%2C16.3121%2C1.4376%2C22.7813%2C4.3128%2C6.4692%2C2.8752%2C11.4286%2C6.9966%2C14.8781%2C12.3605%2C3.4495%2C5.3675%2C5.1725%2C11.7392%2C5.1725%2C19.1187%2C0%2C7.5709-1.8458%2C14.0871-5.5337%2C19.5485-3.6879%2C5.4615-8.9832%2C9.5359-15.8823%2C12.216l23.1425%2C33.0613h-20.1228Zm-6.7582-79.6317c-4.2153-3.4495-10.3992-5.1761-18.5408-5.1761h-21.8494v40.1048h21.8494c8.1416%2C0%2C14.3255-1.7482%2C18.5408-5.2483%2C4.2153-3.4965%2C6.3247-8.4559%2C6.3247-14.8745s-2.1094-11.3564-6.3247-14.8059Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2314.9592%2C921.8836v15.6692h-75.4634v-100.6178h73.4515v15.6656h-54.7662v26.1622h48.586v15.3802h-48.586v27.7407h56.7781Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2388.7682%2C935.6854c-7.235-2.2034-12.9601-5.1255-17.1754-8.7701l6.4692-14.5169c4.1178%2C3.2581%2C9.1747%2C5.9166%2C15.1635%2C7.9791%2C5.9888%2C2.0589%2C12.0029%2C3.0883%2C18.0387%2C3.0883%2C7.4734%2C0%2C13.0576-1.1956%2C16.7456-3.594%2C3.6879-2.3948%2C5.5337-5.5554%2C5.5337-9.4853%2C0-2.8752-1.0294-5.2483-3.0883-7.1158-2.0625-1.8674-4.674-3.3267-7.8346-4.3851-3.1642-1.0511-7.4734-2.2503-12.9384-3.594-7.6648-1.8169-13.8704-3.641-18.613-5.4615-4.7426-1.8169-8.8171-4.6704-12.2196-8.5534-3.4026-3.8794-5.1002-9.1277-5.1002-15.7378%2C0-5.5554%2C1.5098-10.6123%2C4.5259-15.1635%2C3.0197-4.5512%2C7.5709-8.1705%2C13.6572-10.8543%2C6.0827-2.6802%2C13.5344-4.0238%2C22.3515-4.0238%2C6.1297%2C0%2C12.1691.7694%2C18.1109%2C2.3009%2C5.9419%2C1.5315%2C11.0674%2C3.7349%2C15.3802%2C6.6101l-5.8949%2C14.5169c-4.4067-2.5862-9.0085-4.5476-13.7981-5.8913-4.7932-1.3401-9.4383-2.0119-13.9426-2.0119-7.3795%2C0-12.8662%2C1.2462-16.4566%2C3.7349-3.594%2C2.4959-5.3928%2C5.801-5.3928%2C9.9187%2C0%2C2.8752%2C1.0294%2C5.2231%2C3.0919%2C7.0435%2C2.0589%2C1.8205%2C4.6704%2C3.2581%2C7.8346%2C4.3128%2C3.1606%2C1.0547%2C7.4734%2C2.2539%2C12.9348%2C3.594%2C7.4734%2C1.723%2C13.6067%2C3.5218%2C18.3999%2C5.3892%2C4.7896%2C1.8674%2C8.8857%2C4.721%2C12.2883%2C8.5534%2C3.4026%2C3.8324%2C5.1039%2C9.0085%2C5.1039%2C15.5247%2C0%2C5.559-1.5098%2C10.587-4.5295%2C15.0912-3.0161%2C4.5043-7.5926%2C8.0983-13.7259%2C10.782-6.1333%2C2.6802-13.6067%2C4.0238-22.4237%2C4.0238-7.7623%2C0-15.261-1.1017-22.496-3.305Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2523.354%2C935.6854c-7.235-2.2034-12.9601-5.1255-17.1754-8.7701l6.4692-14.5169c4.1178%2C3.2581%2C9.1747%2C5.9166%2C15.1635%2C7.9791%2C5.9888%2C2.0589%2C12.0029%2C3.0883%2C18.0387%2C3.0883%2C7.4734%2C0%2C13.0576-1.1956%2C16.7456-3.594%2C3.6879-2.3948%2C5.5337-5.5554%2C5.5337-9.4853%2C0-2.8752-1.0294-5.2483-3.0883-7.1158-2.0625-1.8674-4.674-3.3267-7.8346-4.3851-3.1642-1.0511-7.4734-2.2503-12.9384-3.594-7.6648-1.8169-13.8704-3.641-18.613-5.4615-4.7426-1.8169-8.8171-4.6704-12.2196-8.5534-3.4026-3.8794-5.1002-9.1277-5.1002-15.7378%2C0-5.5554%2C1.5098-10.6123%2C4.5259-15.1635%2C3.0197-4.5512%2C7.5709-8.1705%2C13.6572-10.8543%2C6.0827-2.6802%2C13.5344-4.0238%2C22.3515-4.0238%2C6.1297%2C0%2C12.1691.7694%2C18.1109%2C2.3009%2C5.9419%2C1.5315%2C11.0674%2C3.7349%2C15.3802%2C6.6101l-5.8949%2C14.5169c-4.4067-2.5862-9.0085-4.5476-13.7981-5.8913-4.7932-1.3401-9.4383-2.0119-13.9426-2.0119-7.3795%2C0-12.8662%2C1.2462-16.4566%2C3.7349-3.594%2C2.4959-5.3928%2C5.801-5.3928%2C9.9187%2C0%2C2.8752%2C1.0294%2C5.2231%2C3.0919%2C7.0435%2C2.0589%2C1.8205%2C4.6704%2C3.2581%2C7.8346%2C4.3128%2C3.1606%2C1.0547%2C7.4734%2C2.2539%2C12.9348%2C3.594%2C7.4734%2C1.723%2C13.6067%2C3.5218%2C18.3999%2C5.3892%2C4.7896%2C1.8674%2C8.8857%2C4.721%2C12.2883%2C8.5534%2C3.4026%2C3.8324%2C5.1039%2C9.0085%2C5.1039%2C15.5247%2C0%2C5.559-1.5098%2C10.587-4.5295%2C15.0912-3.0161%2C4.5043-7.5926%2C8.0983-13.7259%2C10.782-6.1333%2C2.6802-13.6067%2C4.0238-22.4237%2C4.0238-7.7623%2C0-15.261-1.1017-22.496-3.305Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m40.0631%2C160.5572v134.3908h306.5388v73.327h-145.561c-57.0581%2C0-104.7696%2C17.7241-143.2536%2C53.2954C19.3032%2C455.6842%2C0%2C499.753%2C0%2C553.7761c0%2C52.5671%2C19.3032%2C96.9997%2C57.7872%2C133.2994%2C38.4841%2C35.5706%2C86.1955%2C53.2947%2C143.2536%2C53.2947%2C69.6851%2C0%2C123.7082-23.6727%2C162.193-71.1411v57.7872h127.7139V160.5572H40.0631Zm306.5388%2C384.3569c0%2C23.6734-10.4411%2C42.8551-31.0795%2C57.6657-20.7592%2C14.9321-47.8315%2C22.2167-81.0961%2C22.2167-24.5226%2C0-44.7972-6.92-61.1861-21.003-16.2681-14.0822-24.4018-31.5641-24.4018-52.2025%2C0-20.7592%2C8.1337-37.9987%2C24.4018-51.7172%2C16.3889-13.7184%2C36.6635-20.5169%2C61.1861-20.5169h112.1756v65.5571Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m535.947%2C160.5583h309.8977v142.172h-165.5033v424.303h-144.3945V160.5583Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m890.844%2C160.5583h309.8977v142.172h-165.5033v424.303h-144.3945V160.5583Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1390.1354%2C727.0333h-144.3945V160.5583h144.3945v566.475Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1736.3774%2C528.4957L1948.9385%2C0h162.1743l-301.4222%2C727.0286h-149.9554l-234.362-566.475h164.3872l146.6169%2C367.9421Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m2604.2539%2C444.9023c0%2C21.4903-1.488%2C37.7631-4.445%2C48.8755h-449.8472c9.6149%2C36.2942%2C27.9479%2C65.1673%2C54.9802%2C86.6386%2C27.0227%2C21.4808%2C59.4251%2C32.2117%2C97.1882%2C32.2117%2C30.3612%2C0%2C57.9371-6.2859%2C82.7564-18.8863%2C24.8002-12.5813%2C42.7613-28.8732%2C53.8737-48.866h154.3909c-20.7463%2C58.4999-57.7559%2C105.8969-111.0763%2C142.172-52.586%2C35.5406-113.2988%2C53.3109-182.1576%2C53.3109-86.6386%2C0-159.2174-28.1292-217.7077-84.4161-57.7559-56.2583-86.6386-126.9866-86.6386-212.1467%2C0-83.6721%2C28.8827-154.0093%2C86.6386-211.0403%2C59.2344-57.0119%2C131.794-85.5321%2C217.7077-85.5321s158.0823%2C28.5202%2C216.5917%2C85.5321c58.4903%2C56.2774%2C87.7451%2C127.0057%2C87.7451%2C212.1467Zm-452.0697-56.6494h296.5724c-9.6339-34.7966-27.967-62.5633-54.9897-83.3001-27.0322-20.7273-58.3091-31.1052-93.8497-31.1052s-66.6458%2C10.3779-93.306%2C31.1052c-26.6602%2C20.7368-44.8121%2C48.5035-54.4269%2C83.3001Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3Cpath%20d%3D%22m1649.4362%2C0l86.964%2C227.7281L1823.3642%2C0h-173.9279Z%22%20style%3D%22fill%3A%23fff%3B%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E" alt="Arrive" class="brand-logo" height="32" />
+      <p class="updated" id="updated-label">Loading…</p>
+    </div>
+    <h1>Daily PM Checklist</h1>
+    <p class="subtitle">Hershey · Arrive</p>
+  </header>
+  <section class="stats reveal" style="--delay: 0.1s">
+    <article class="stat-card" data-accent="qa"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">Ready for QA</p></article>
+    <article class="stat-card" data-accent="stale"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">Stale (2+ days)</p></article>
+    <article class="stat-card" data-accent="warn"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">Unassigned</p></article>
+    <article class="stat-card" data-accent="progress"><div class="stat-ring"><span class="stat-num">0</span></div><p class="stat-label">In Progress</p></article>
+  </section>
+  <main class="grid">
+    <section class="panel checklist-panel reveal" style="--delay: 0.15s">
+      <div class="panel-head"><h2>Morning routine</h2><button type="button" class="ghost-btn" id="reset-checklist">Reset</button></div>
+      <ul class="checklist" id="checklist"></ul>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <p class="progress-text"><span id="done-count">0</span> of <span id="total-count">0</span> done</p>
+    </section>
+    <section class="panel reveal" style="--delay: 0.2s">
+      <div class="panel-head"><h2>Ready for QA</h2><a class="link-chip" id="link-qa-filter" href="#" target="_blank" rel="noopener">Jira filter</a></div>
+      <ul class="ticket-list" id="qa-list"></ul>
+    </section>
+    <section class="panel reveal" style="--delay: 0.25s">
+      <div class="panel-head"><h2>Needs attention</h2></div>
+      <div class="tabs">
+        <button type="button" class="tab" data-tab="stale">Stale</button>
+        <button type="button" class="tab active" data-tab="unassigned">Unassigned</button>
+      </div>
+      <ul class="ticket-list" id="attention-list"></ul>
+    </section>
+    <section class="panel reveal" style="--delay: 0.3s">
+      <div class="panel-head"><h2>Dev check-ins</h2></div>
+      <ul class="prompt-list" id="prompt-list"></ul>
+    </section>
+    <section class="panel links-panel reveal" style="--delay: 0.35s">
+      <div class="panel-head"><h2>Quick links</h2></div>
+      <div class="link-grid" id="link-grid"></div>
+    </section>
+  </main>
+  <footer class="footer reveal" style="--delay: 0.4s"><p>Auto-refreshes via Cursor Automation</p></footer>
+  <script>window.EMBEDDED_PM_DATA = {"updatedAt": "2026-08-19T16:25:00-04:00", "summary": {"qaCount": 0, "staleCount": 0, "unassignedCount": 5, "inProgressCount": 1}, "qaQueue": [], "stale": [], "unassigned": [{"key": "AR2-98", "summary": "Restrict locations on signed-multi-tickets qrcodes", "status": "In Progress", "url": "https://tzul.atlassian.net/browse/AR2-98"}, {"key": "AR2-96", "summary": "restrict location for new qr coide", "status": "Requests", "url": "https://tzul.atlassian.net/browse/AR2-96"}, {"key": "AR2-95", "summary": "Merge QuickBooks domain layer and app wiring", "status": "Requests", "url": "https://tzul.atlassian.net/browse/AR2-95"}, {"key": "AR2-94", "summary": "QuickBooks accounting integration", "status": "Requests", "url": "https://tzul.atlassian.net/browse/AR2-94"}, {"key": "AR2-85", "summary": "Remove adjusment rider payment option", "status": "Requests", "url": "https://tzul.atlassian.net/browse/AR2-85"}], "checkInPrompts": [{"name": "Dispatch", "text": "AR2-98 in progress but unassigned — who owns it?", "url": "https://tzul.atlassian.net/browse/AR2-98"}, {"name": "Arrive", "text": "5 request-queue items with no assignee — priority for this week?", "url": "https://tzul.atlassian.net/browse/AR2-96"}], "links": {"jira": "https://tzul.atlassian.net/jira/software/projects/AR2/boards", "dispatch": "https://dispatch.arrive.com", "supportTickets": "https://admin.arrive.com/nova/resources/support-tickets", "slackCanvas": "https://ryve-workspace.slack.com/docs/T07N9H1MZ7X/F0BR4M76RB5"}};</script>
+  <script>const STORAGE_KEY = "arrive-pm-checklist-v1";
+
+const CHECKLIST_ITEMS = [
+  {
+    id: "dev",
+    label: "Arrive dev check-in",
+    hint: "Ping dispatch and Arrive leads on active AR2 work",
+  },
+  {
+    id: "trips",
+    label: "Trip coverage",
+    hint: "Verify scheduled rides have drivers in Arrive Dispatch",
+  },
+  {
+    id: "support-answer",
+    label: "Answer all support tickets in backend",
+    hint: "Arrive Nova → Driver → Support Tickets — reply to every pending ticket",
+  },
+  {
+    id: "support-kb",
+    label: "Support Q&A / knowledge base review",
+    hint: "Confluence + Chatbase gaps for Arrive rider/driver/admin Q&A",
+  },
+  {
+    id: "qa-test",
+    label: "Test Ready for QA items",
+    hint: "See live AR2 queue below",
+  },
+  {
+    id: "jira",
+    label: "Jira — Arrive (AR2)",
+    hint: "Blockers, unassigned, stale items",
+  },
+  {
+    id: "eod",
+    label: "End-of-day wrap-up",
+    hint: "Note what moved, what's stuck, tomorrow's priorities",
+  },
+];
+
+const JIRA_QA_FILTER =
+  "https://tzul.atlassian.net/issues/?jql=" +
+  encodeURIComponent('project = AR2 AND status = "Ready for QA"');
+
+let data = null;
+let activeTab = "unassigned";
+
+async function loadData() {
+  data = window.EMBEDDED_PM_DATA;
+  if (location.protocol !== "file:" && location.protocol !== "null:") {
+    try {
+      const res = await fetch("data.json?" + Date.now());
+      if (res.ok) data = await res.json();
+    } catch {
+      /* keep embedded fallback */
+    }
+  }
+  if (!data) {
+    document.body.innerHTML =
+      '<div style="font-family:sans-serif;padding:2rem;text-align:center;color:#fff;background:#0a0b10;min-height:100vh">' +
+      "<h1>Could not load dashboard data</h1>" +
+      "<p>Open <strong>standalone.html</strong> or run: <code>python3 -m http.server 8766</code></p></div>";
+  }
+}
+
+function formatUpdated(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/New_York",
+  });
+}
+
+function animateCounter(el, target) {
+  const duration = 900;
+  const start = performance.now();
+  const from = 0;
+
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (target - from) * eased);
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function renderStats() {
+  const s = data.summary;
+  document.getElementById("updated-label").textContent =
+    "Updated " + formatUpdated(data.updatedAt);
+
+  animateCounter(
+    document.querySelector('[data-accent="qa"] .stat-num'),
+    s.qaCount
+  );
+  animateCounter(
+    document.querySelector('[data-accent="stale"] .stat-num'),
+    s.staleCount
+  );
+  animateCounter(
+    document.querySelector('[data-accent="warn"] .stat-num'),
+    s.unassignedCount
+  );
+  animateCounter(
+    document.querySelector('[data-accent="progress"] .stat-num'),
+    s.inProgressCount
+  );
+}
+
+function getSavedState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function renderChecklist() {
+  const saved = getSavedState();
+  const today = new Date().toDateString();
+  const checked = saved.date === today ? saved.checked || {} : {};
+
+  const list = document.getElementById("checklist");
+  list.innerHTML = "";
+
+  CHECKLIST_ITEMS.forEach((item, i) => {
+    const li = document.createElement("li");
+    li.className = "check-item" + (checked[item.id] ? " done" : "");
+    li.style.animationDelay = i * 0.05 + "s";
+    li.dataset.id = item.id;
+
+    li.innerHTML = `
+      <div class="check-box" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="check-label">
+        ${item.label}
+        <small>${item.hint}</small>
+      </div>
+    `;
+
+    li.addEventListener("click", () => {
+      li.classList.toggle("done");
+      const state = getSavedState();
+      const c = state.date === today ? state.checked || {} : {};
+      c[item.id] = li.classList.contains("done");
+      saveState({ date: today, checked: c });
+      updateProgress();
+    });
+
+    list.appendChild(li);
+  });
+
+  document.getElementById("total-count").textContent = CHECKLIST_ITEMS.length;
+  updateProgress(checked);
+}
+
+function updateProgress(forcedChecked) {
+  const today = new Date().toDateString();
+  const saved = getSavedState();
+  const checked =
+    forcedChecked ||
+    (saved.date === today ? saved.checked || {} : {});
+
+  const done = CHECKLIST_ITEMS.filter((i) => checked[i.id]).length;
+  const total = CHECKLIST_ITEMS.length;
+  const pct = total ? (done / total) * 100 : 0;
+
+  document.getElementById("done-count").textContent = done;
+  document.getElementById("progress-bar").style.width = pct + "%";
+}
+
+function renderTicketList(containerId, tickets, showStatus) {
+  const ul = document.getElementById(containerId);
+  ul.innerHTML = "";
+
+  if (!tickets.length) {
+    const li = document.createElement("li");
+    li.className = "empty-state";
+    li.textContent = "Nothing in this queue right now.";
+    ul.appendChild(li);
+    return;
+  }
+
+  tickets.forEach((t, i) => {
+    const li = document.createElement("li");
+    li.className = "ticket-item";
+    li.style.animationDelay = i * 0.04 + "s";
+
+    const meta = showStatus
+      ? `${t.status}${t.assignee ? " · " + t.assignee : ""}`
+      : t.assignee || "";
+
+    li.innerHTML = `
+      <a href="${t.url}" target="_blank" rel="noopener">
+        <span class="ticket-key">${t.key}</span>
+        <div class="ticket-body">
+          <div class="ticket-summary">${t.summary}</div>
+          ${meta ? `<div class="ticket-meta">${meta}</div>` : ""}
+        </div>
+      </a>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function renderAttention() {
+  const list =
+    activeTab === "stale" ? data.stale : data.unassigned;
+  renderTicketList("attention-list", list, true);
+}
+
+function renderPrompts() {
+  const ul = document.getElementById("prompt-list");
+  ul.innerHTML = "";
+
+  data.checkInPrompts.forEach((p, i) => {
+    const li = document.createElement("li");
+    li.className = "prompt-item";
+    li.style.animationDelay = i * 0.06 + "s";
+    li.innerHTML = `
+      <a href="${p.url}" target="_blank" rel="noopener">
+        <div class="prompt-avatar">${p.name.charAt(0)}</div>
+        <div>
+          <div class="prompt-name">${p.name}</div>
+          <div class="prompt-text">${p.text}</div>
+        </div>
+      </a>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function renderLinks() {
+  const links = [
+    { label: "Arrive Jira", url: data.links.jira },
+    { label: "Arrive Support Tickets", url: data.links.supportTickets },
+    { label: "Arrive Dispatch", url: data.links.dispatch },
+    { label: "Slack Canvas", url: data.links.slackCanvas },
+  ];
+
+  const grid = document.getElementById("link-grid");
+  grid.innerHTML = "";
+
+  links.forEach((l, i) => {
+    const a = document.createElement("a");
+    a.className = "link-card";
+    a.href = l.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = l.label;
+    a.style.animationDelay = i * 0.05 + "s";
+    grid.appendChild(a);
+  });
+
+  document.getElementById("link-qa-filter").href = JIRA_QA_FILTER;
+}
+
+function bindTabs() {
+  document.querySelectorAll(".tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      renderAttention();
+    });
+  });
+}
+
+document.getElementById("reset-checklist").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderChecklist();
+});
+
+async function init() {
+  await loadData();
+  if (!data) return;
+  renderStats();
+  renderChecklist();
+  renderTicketList("qa-list", data.qaQueue, false);
+  renderAttention();
+  renderPrompts();
+  renderLinks();
+  bindTabs();
+}
+
+init();
+</script>
+</body>
+</html>
